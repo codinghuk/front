@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Страница для входа</title>
+    <link rel="stylesheet" href="login.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body>
+    <div class="logotip">
+        <h1>Технология ускорения</h1>
+    </div>
+    
+    <div class= "wrapper">
+    <form id="loginForm" action="/main_page/firstpage.html">
+        <h1>Вход в аккаунт</h1>
+        
+        <div class="input-username">
+            <i class='bx bx-user' ></i>
+            <input type="email" id="emailInput" placeholder="Emaile" required>
+        </div>
+
+        <div class="input-username">
+            <i class='bx bxs-lock-alt'></i>
+            <input type="password" id="passwordInput" placeholder="Пороль" required>
+        </div>
+
+        <div class="remember">
+            <label for="#"><input type="checkbox"> Запомни меня </label>
+            <a href="#">Забыл пароль?</a>
+        </div>
+
+        <div class="error-message" id="errorBox">
+            <i class="bx bx-error-circle"></i>
+            <span id="errorText">Неверный пароль или логин!</span>
+        </div>
+        
+        <button type="submit" class="btn">Войти</button>
+
+       <div class="register-link">
+        <p>Нет аккаунта? <a href="/register/register.html"> Зарегистрироваться</a></p>
+       </div>
+    </form>
+    </div>
+    <script>
+        
+        const form = document.getElementById('loginForm');
+        const errorBox = document.getElementById('errorBox');
+        const errorText = document.getElementById('errorText');
+        const emailInput = document.getElementById('emailInput');
+        const passwordInput = document.getElementById('passwordInput');
+        const inputWrappers = document.querySelectorAll('.input-username');
+
+        form.addEventListener('submit', function(event){
+            const validEmail = 'test@mail.ru';
+            const validPass = '1234567';
+
+            if (emailInput.value !== validEmail || passwordInput.value !== validPass ){
+                event.preventDefault();
+                errorBox.classList.add('show');
+                inputWrappers.forEach(box => box.classList.add('error'));
+                }
+            });
+
+        [emailInput, passwordInput].forEach(input => {
+           input.addEventListener('input', () => {
+                errorBox.classList.remove('show');
+                inputWrappers.forEach(box => box.classList.remove('error'));
+            });
+        });
+
+    </script>
+</body>
+</html> 

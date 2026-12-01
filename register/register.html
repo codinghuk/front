@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрационная страница</title>
+    <link rel="stylesheet" href="register.css">
+    <link rel="stylesheet" href="https://unpkg.com">
+</head>
+
+<body>
+    <div class="logotip">
+        <h1>Технология ускорения</h1>
+    </div>
+
+    <div class="wrapper">
+        <form id="registerForm">
+            <h1>Регистрация</h1>
+            <div class="input-username">
+                <i class="bx bx-user"></i>
+                <input type="text" id="nameInput" placeholder="Имя пользователя" required>
+            </div>
+            
+            <div class="input-username">
+                <i class='bx bxs-envelope'></i>
+                <input type="email" id="emailInput" placeholder="Email" required>
+            </div>
+
+            <div class="input-username">
+                <i class='bx bxs-lock-alt'></i>
+                <input type="password" id="passwordInput" placeholder="Пароль" required>
+            </div>
+
+            <div class="remember">
+                <h3>Роль</h3>
+                <label>
+                    <input type="radio" name="role" value="/profile_tenant/tenant.html"> Арендатор
+                </label>
+                <label>
+                    <input type="radio" name="role" value="/profile_landlord/landlord.html"> Арендодатель
+                </label>
+            </div>
+
+            <div class="error-message" id="errorBox">
+                <i class="bx bx-error-circle"></i>
+                <span id="errorText">Ошибка при регистрации!</span>
+            </div>
+
+            <button type="submit" class="btn2">Зарегистрироваться</button>
+
+            <div class="register-link">
+                <p>Если есть аккаунт?<a href="/login/login.html"> Войти</a></p>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById('registerForm');
+        const errorBox = document.getElementById('errorBox');
+        const errorText = document.getElementById('errorText');
+        const nameInput = document.getElementById('nameInput');
+        const emailInput = document.getElementById('emailInput');
+        const passwordInput = document.getElementById('passwordInput');
+        const allInputs = [nameInput, emailInput, passwordInput];
+
+        function showError(message, badInput) {
+            errorText.textContent = message;
+            errorBox.classList.add('show');
+            if (badInput) {
+                badInput.parentElement.classList.add('error');
+            }
+        }
+
+        function hideError() {
+            errorBox.classList.remove('show');
+            allInputs.forEach(input => input.parentElement.classList.remove('error'));
+        }
+
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            if (nameInput.value.trim().length < 2) {
+                showError('Имя должно содержать минимум 2 символа!', nameInput);
+                return;
+            }
+
+            if (emailInput.value.trim() === 'test@mail.ru') {
+                showError('Этот Email уже зарегистрирован!', emailInput);
+                return;
+            }
+
+            if (passwordInput.value.length < 6) {
+                showError('Пароль должен быть не короче 6 символов!', passwordInput);
+                return;
+            }
+
+            const selectedRole = document.querySelector('input[name="role"]:checked');
+            if (!selectedRole) {
+                showError('Выберите роль: Арендатор или Арендодатель!');
+                return;
+            }
+            const userData = {
+                name: nameInput.value.trim(),
+                email: emailInput.value.trim(),
+                profileUrl: selectedRole.value,
+                role: selectedRole.value.includes('tenant') ? 'Арендатор' : 'Арендодатель'
+            };
+
+            localStorage.setItem('currentUser', JSON.stringify(userData));
+            window.location.href = selectedRole.value;
+
+
+            window.location.href = selectedRole.value;
+        });
+
+        allInputs.forEach(input => input.addEventListener('input', hideError));
+        document.querySelectorAll('input[name="role"]').forEach(radio => {
+            radio.addEventListener('change', hideError);
+        });
+    </script>
+</body>
+</html>

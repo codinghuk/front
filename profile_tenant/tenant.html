@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль арендатора</title>
+    <link rel="stylesheet" href="../profile.css">
+    <link rel="stylesheet" href="https://unpkg.com">
+    <link rel="stylesheet" href="tenant.css">
+</head>
+<body>
+    <header class="header">
+        <a href="/main_page/firstpage.html" class="logo">Технология ускорения</a>
+        <div style="display: flex; gap: 12px; align-items: center;">
+            <a href="/main_page/firstpage.html" class="logout-btn" style="text-decoration: none;">На главную</a>
+            <button class="logout-btn" id="logoutBtn">Выйти</button>
+        </div>
+    </header>
+
+    <main class="profile-container">
+        <aside class="user-card">
+            <div class="avatar"><i class="bx bx-user"></i></div>
+            <span class="role-badge">Арендатор</span>
+            <h2 id="userName">Имя пользователя</h2>
+            <p id="userEmail">email@example.com</p>
+        </aside>
+
+        <section class="content-section">
+            <div class="section-header">
+                <h3>Мои заявки и избранное</h3>
+                <a href="/main_page/firstpage.html" class="add-btn" style="text-decoration: none;">Найти жильё</a>
+            </div>
+         
+        </section>
+    </main>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('currentUser'));
+        if (user) {
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userEmail').textContent = user.email;
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('currentUser');
+            window.location.href = '/login/login.html';
+        });
+    </script>
+</body>
+</html>

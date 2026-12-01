@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главная страница</title>
+    <link rel="stylesheet" href="firstpage.css">
+    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo">SpeedPast</div>
+
+        <div class="auth-buttons" id="authButtons">
+            <a href="/login/login.html" class="btn1">Войти</a>
+            <a href="/register/register.html" class="btn2">Зарегистрироваться</a>
+        </div>
+    </header>
+
+
+    <form class="search-box" id="searchForm">
+        <i class='bx bx-search'></i>
+        <input type="text" id="searchInput" placeholder="Приборы">
+        <button type="button" id="clearSearch" class="clear-btn">
+            <i class='bx bx-x'></i>
+        </button>
+    </form>
+    <div class="no-results" id="noResults">
+        <img src="Cat_foto.png" alt="Ничего не найдено">
+        <div class="no-results-text">
+            <h3>Ничего не найдено</h3>
+        </div>
+    </div>
+
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        const authButtons = document.getElementById('authButtons');
+        
+        if (currentUser && currentUser.profileUrl) {
+            authButtons.innerHTML = `
+                <a href="${currentUser.profileUrl}" class="btn2">
+                    <i class="bx bx-user"></i> Профиль (${currentUser.name})
+                </a>
+            `;
+        }
+    </script>
+
+    
+    <script>
+        const searchForm = document.getElementById('searchForm');
+        const searchInput = document.getElementById('searchInput');
+        const clearBtn = document.getElementById('clearSearch');
+        const cards = document.querySelectorAll('.card');
+        const noResults = document.getElementById('noResults');
+
+        searchForm.addEventListener('submit', (e) => e.preventDefault());
+
+        function filterCards() {
+            const query = searchInput.value.toLowerCase().trim();
+            let found = 0;
+        
+            clearBtn.classList.toggle('visible', query.length > 0);
+        
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                if (text.includes(query)) {
+                    card.style.display = '';
+                    found++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        
+            noResults.style.display = found === 0 ? 'flex' : 'none';
+        }
+
+        searchInput.addEventListener('input', filterCards);
+
+        clearBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            filterCards();
+            searchInput.focus();
+        });
+
+        filterCards();
+
+    </script>
+    
+
+</body>
+</html>
