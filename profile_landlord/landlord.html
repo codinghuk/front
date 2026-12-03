@@ -3,21 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Профиль арендодателя</title>
-    <link rel="stylesheet" href="../profile.css">
-    <link rel="stylesheet" href="https://unpkg.com">
+    <title>Профиль арендодателя — RentWave</title>
+    <link href="https://unpkg.com" rel="stylesheet">
     <link rel="stylesheet" href="landlord.css">
 </head>
 <body>
     <header class="header">
-        <a href="/main_page/firstpage.html" class="logo">Технология ускорения</a>
-        <div style="display: flex; gap: 12px; align-items: center;">
-            <a href="/main_page/firstpage.html" class="logout-btn" style="text-decoration: none;">На главную</a>
-            <button class="logout-btn" id="logoutBtn">Выйти</button>
+        <img src="/fon.jpg" alt="Фон" class="header-bg">
+
+        <div class="header-inner">
+            <a href="/main_page/firstpage.html" class="logo">
+                <img src="/logotip.png" alt="RentWave">
+            </a>
+
+            <div class="header-actions">
+                <a href="/main_page/firstpage.html" class="nav-btn">На главную</a>
+                <button class="logout-btn" id="logoutBtn">Выйти</button>
+            </div>
         </div>
     </header>
-
-    
 
     <main class="profile-container">
         <aside class="user-card">
@@ -30,12 +34,66 @@
         <section class="content-section">
             <div class="section-header">
                 <h3>Мои объекты аренды</h3>
-                <button class="add-btn" id="addObjectBtn">+ Добавить объявление</button>
+                <button class="add-btn" id="addObjectBtn">+ Добавить</button>
             </div>
 
-           
+            <div class="objects-grid" id="objectsList"></div>
         </section>
     </main>
+
+    <div class="modal-overlay" id="addModal">
+        <div class="modal-window">
+            <img src="/fon.jpg" alt="" class="modal-bg">
+
+            <button type="button" class="modal-close" id="closeModalBtn">&times;</button>
+
+            <form id="productForm" class="modal-form">
+                <div class="modal-top">
+                    <label class="photo-upload-box" id="photoBox">
+                        <input type="file" id="photoInput" accept="image/*" hidden>
+                        <span id="photoPlaceholder">+ Добавить фото</span>
+                        <img id="photoPreview" src="" alt="" hidden>
+                    </label>
+
+                    <div class="modal-right-col">
+                        <input type="text" id="itemTitle" class="modal-input" placeholder="Введите название товара" required>
+
+                        <div class="modal-middle-row">
+                            <div class="price-box">
+                                <label for="itemPrice">Цена за сутки:</label>
+                                <div class="price-input-wrap">
+                                    <input type="number" id="itemPrice" value="1000" min="1" required>
+                                    <span>₽</span>
+                                </div>
+                            </div>
+
+                            <div class="category-box">
+                                <span class="category-title">Категория товара:</span>
+                                <label class="cat-option">
+                                    <input type="radio" name="category" value="Электроинструменты">
+                                    <span>Электроинструменты</span>
+                                </label>
+                                <label class="cat-option">
+                                    <input type="radio" name="category" value="Бытовая техника" checked>
+                                    <span>Бытовая техника</span>
+                                </label>
+                                <label class="cat-option">
+                                    <input type="radio" name="category" value="Фото и видео">
+                                    <span>Фото и видео</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <textarea id="itemDesc" class="modal-textarea" placeholder="Опишите свой товар..." required></textarea>
+
+                <div class="modal-footer">
+                    <button type="submit" class="publish-btn">Опубликовать</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <script>
         const user = JSON.parse(localStorage.getItem('currentUser'));
@@ -44,21 +102,68 @@
             document.getElementById('userEmail').textContent = user.email;
         }
 
+        const addModal = document.getElementById('addModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const productForm = document.getElementById('productForm');
+        const photoInput = document.getElementById('photoInput');
+        const photoPreview = document.getElementById('photoPreview');
+        const photoPlaceholder = document.getElementById('photoPlaceholder');
+        let uploadedImageSrc = '';
+
         document.getElementById('addObjectBtn').addEventListener('click', () => {
-            const title = prompt('Введите название объекта (например: 1-комнатная квартира):');
-            const price = prompt('Введите цену аренды в месяц (₽):');
-            if (title && price) {
-                const card = document.createElement('div');
-                card.className = 'item-card';
-                card.innerHTML = `
+            addModal.classList.add('active');
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            addModal.classList.remove('active');
+        });
+
+        addModal.addEventListener('click', (e) => {
+            if (e.target === addModal) {
+                addModal.classList.remove('active');
+            }
+        });
+
+        photoInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    uploadedImageSrc = ev.target.result;
+                    photoPreview.src = uploadedImageSrc;
+                    photoPreview.hidden = false;
+                    photoPlaceholder.hidden = true;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        productForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('itemTitle').value;
+            const price = document.getElementById('itemPrice').value;
+            const desc = document.getElementById('itemDesc').value;
+            const category = document.querySelector('input[name="category"]:checked').value;
+
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.innerHTML = `
+                <div style="display:flex; gap:15px; align-items:center;">
+                    ${uploadedImageSrc ? `<img src="${uploadedImageSrc}" style="width:60px; height:60px; object-fit:cover; border-radius:8px;">` : ''}
                     <div>
                         <h4>${title}</h4>
-                        <p>Статус: Активно • Только что добавлено</p>
+                        <p>${category} • ${desc}</p>
                     </div>
-                    <span class="price">${price} ₽/мес</span>
-                `;
-                document.getElementById('objectsList').prepend(card);
-            }
+                </div>
+                <span class="price">${price} ₽/сут</span>
+            `;
+            document.getElementById('objectsList').prepend(card);
+
+            productForm.reset();
+            uploadedImageSrc = '';
+            photoPreview.hidden = true;
+            photoPlaceholder.hidden = false;
+            addModal.classList.remove('active');
         });
 
         document.getElementById('logoutBtn').addEventListener('click', () => {

@@ -3,91 +3,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Главная страница</title>
+    <title>RentWave — Аренда приборов</title>
     <link rel="stylesheet" href="firstpage.css">
     <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
 </head>
 <body>
 
-    <header class="header">
-        <div class="logo">SpeedPast</div>
+    <section class="hero">
+        <div class="top-bar">
+            <nav class="nav-tabs">
+                <button type="button" class="tab-btn active" id="tabCatalog">Каталог</button>
+                <button type="button" class="tab-btn" id="tabOrders">Мои заказы</button>
+            </nav>
 
-        <div class="auth-buttons" id="authButtons">
-            <a href="/login/login.html" class="btn1">Войти</a>
-            <a href="/register/register.html" class="btn2">Зарегистрироваться</a>
+            <div class="auth-buttons" id="authButtons">
+                <a href="/login/login.html" class="btn1">Войти</a>
+                <a href="/register/register.html" class="btn2">Зарегистрироваться</a>
+            </div>
         </div>
-    </header>
 
+        <div class="hero-center">
+            <div class="brand-logo">
+                <img src="/logotip.png" alt="RentWave">
+            </div>
 
-    <form class="search-box" id="searchForm">
-        <i class='bx bx-search'></i>
-        <input type="text" id="searchInput" placeholder="Приборы">
-        <button type="button" id="clearSearch" class="clear-btn">
-            <i class='bx bx-x'></i>
-        </button>
-    </form>
-    <div class="no-results" id="noResults">
-        <img src="Cat_foto.png" alt="Ничего не найдено">
-        <div class="no-results-text">
-            <h3>Ничего не найдено</h3>
+            <form class="search-box" id="searchForm">
+                <i class='bx bx-search'></i>
+                <input type="text" id="searchInput" placeholder="Введите название прибора">
+                <button type="button" id="clearSearch" class="clear-btn">
+                    <i class='bx bx-x'></i>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <main id="catalogSection" class="container">
+        <div class="cards-grid" id="cardsGrid"></div>
+
+        <div class="no-results" id="noResults">
+            <img src="Cat_foto.png" alt="Ничего не найдено">
+            <div class="no-results-text">
+                <h3>Ничего не найдено</h3>
+            </div>
+        </div>
+    </main>
+
+    <main id="ordersSection" class="container" style="display: none;">
+        <h2 class="section-title">Мои заказы</h2>
+        <div class="orders-list" id="ordersList"></div>
+    </main>
+
+    <div class="modal-overlay" id="itemModal">
+        <div class="modal-card">
+            <button type="button" class="close-modal" id="closeModalBtn"><i class='bx bx-x'></i></button>
+            <h2 id="modalTitle">Название техники</h2>
+            <p class="price" id="modalPrice">1000 ₽</p>
+            <p class="desc" id="modalDesc">Описание прибора</p>
+
+            <div class="rent-box" id="rentBox">
+                <div class="dates-row">
+                    <div class="date-field">
+                        <label for="dateFrom">Дата начала</label>
+                        <input type="date" id="dateFrom">
+                    </div>
+                    <div class="date-field">
+                        <label for="dateTo">Дата окончания</label>
+                        <input type="date" id="dateTo">
+                    </div>
+                </div>
+
+                <div class="error-message" id="errorBox">
+                    <i class='bx bx-error-circle'></i>
+                    <span id="errorText">Даты недоступны</span>
+                </div>
+
+                <button type="button" id="rentBtn" class="btn-rent">Арендовать товар</button>
+            </div>
         </div>
     </div>
 
-
-    <script>
-        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-        const authButtons = document.getElementById('authButtons');
-        
-        if (currentUser && currentUser.profileUrl) {
-            authButtons.innerHTML = `
-                <a href="${currentUser.profileUrl}" class="btn2">
-                    <i class="bx bx-user"></i> Профиль (${currentUser.name})
-                </a>
-            `;
-        }
-    </script>
-
-    
-    <script>
-        const searchForm = document.getElementById('searchForm');
-        const searchInput = document.getElementById('searchInput');
-        const clearBtn = document.getElementById('clearSearch');
-        const cards = document.querySelectorAll('.card');
-        const noResults = document.getElementById('noResults');
-
-        searchForm.addEventListener('submit', (e) => e.preventDefault());
-
-        function filterCards() {
-            const query = searchInput.value.toLowerCase().trim();
-            let found = 0;
-        
-            clearBtn.classList.toggle('visible', query.length > 0);
-        
-            cards.forEach(card => {
-                const text = card.textContent.toLowerCase();
-                if (text.includes(query)) {
-                    card.style.display = '';
-                    found++;
-                } else {
-                    card.style.display = 'none';
-                }
-            });
-        
-            noResults.style.display = found === 0 ? 'flex' : 'none';
-        }
-
-        searchInput.addEventListener('input', filterCards);
-
-        clearBtn.addEventListener('click', () => {
-            searchInput.value = '';
-            filterCards();
-            searchInput.focus();
-        });
-
-        filterCards();
-
-    </script>
-    
-
+    <script src="firstpage.js"></script>
 </body>
 </html>

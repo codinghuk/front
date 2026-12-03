@@ -3,17 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Профиль арендатора</title>
-    <link rel="stylesheet" href="../profile.css">
-    <link rel="stylesheet" href="https://unpkg.com">
+    <title>Профиль арендатора — RentWave</title>
+    <link href="https://unpkg.com" rel="stylesheet">
     <link rel="stylesheet" href="tenant.css">
 </head>
 <body>
     <header class="header">
-        <a href="/main_page/firstpage.html" class="logo">Технология ускорения</a>
-        <div style="display: flex; gap: 12px; align-items: center;">
-            <a href="/main_page/firstpage.html" class="logout-btn" style="text-decoration: none;">На главную</a>
-            <button class="logout-btn" id="logoutBtn">Выйти</button>
+        <img src="/fon.jpg" alt="Фон" class="header-bg">
+
+        <div class="header-inner">
+            <a href="/main_page/firstpage.html" class="logo">
+                <img src="/logotip.png" alt="RentWave">
+            </a>
+
+            <div class="header-actions">
+                <a href="/main_page/firstpage.html" class="nav-btn">На главную</a>
+                <button class="logout-btn" id="logoutBtn">Выйти</button>
+            </div>
         </div>
     </header>
 
@@ -27,10 +33,11 @@
 
         <section class="content-section">
             <div class="section-header">
-                <h3>Мои заявки и избранное</h3>
-                <a href="/main_page/firstpage.html" class="add-btn" style="text-decoration: none;">Найти жильё</a>
+                <h3>Мои заказы</h3>
+                <a href="/main_page/firstpage.html" class="add-btn">Найти прибор</a>
             </div>
-         
+
+            <div class="orders-list" id="tenantOrdersList"></div>
         </section>
     </main>
 
@@ -45,6 +52,46 @@
             localStorage.removeItem('currentUser');
             window.location.href = '/login/login.html';
         });
+
+        const ordersList = document.getElementById('tenantOrdersList');
+
+        async function loadTenantOrders() {
+            const statusMap = {
+                pending: { text: 'Ожидает решения владельца', cls: 'status-pending' },
+                confirmed: { text: 'Сделка подтверждена', cls: 'status-confirmed' },
+                rejected: { text: 'Сделка отклонена', cls: 'status-rejected' }
+            };
+
+            try {
+                const res = await fetch('/api/orders?role=tenant');
+                if (!res.ok) throw new Error();
+                const orders = await res.json();
+
+                ordersList.innerHTML = '';
+                if (!orders.length) {
+                    ordersList.innerHTML = '<p style="color:#666;">У вас пока нет активных заказов.</p>';
+                    return;
+                }
+
+                orders.forEach(order => {
+                    const st = statusMap[order.status] || statusMap.pending;
+                    const card = document.createElement('div');
+                    card.className = 'order-card';
+                    card.innerHTML = `
+                        <div>
+                            <h4>${order.itemTitle}</h4>
+                            <p style="color:#555; font-size:14px; margin-top:4px;">Даты: ${order.dateFrom} — ${order.dateTo}</p>
+                        </div>
+                        <span class="status-badge ${st.cls}">${st.text}</span>
+                    `;
+                    ordersList.appendChild(card);
+                });
+            } catch (e) {
+                ordersList.innerHTML = '<p style="color:#666;">Не удалось загрузить заказы с сервера.</p>';
+            }
+        }
+
+        loadTenantOrders();
     </script>
 </body>
 </html>
